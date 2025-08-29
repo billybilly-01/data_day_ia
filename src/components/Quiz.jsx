@@ -23,8 +23,8 @@ const Quiz = () => {
             setLoading(true);
             setError(null);
 
-            const API_URL = 'http://127.0.0.1:5000/questions';
-            console.log('🔄 Tentative de chargement depuis l\'API:', API_URL);
+            const API_URL = 'http://127.0.0.1:5000/questions_qcm';
+            // console.log('🔄 Tentative de chargement depuis l\'API:', API_URL);
 
             const response = await fetch(API_URL, {
                 method: 'GET',
@@ -34,14 +34,14 @@ const Quiz = () => {
                 timeout: 5000, // 5 secondes
             });
 
-            console.log('📡 Réponse API reçue, status:', response.status);
+            // console.log('📡 Réponse API reçue, status:', response.status);
 
             if (!response.ok) {
                 throw new Error(`Erreur HTTP ${response.status}: ${response.statusText}`);
             }
 
             const data = await response.json();
-            console.log("DATA QUESTIONS: ", data);
+            // console.log("DATA QUESTIONS: ", data);
 
             if (!data || !Array.isArray(data) || data.length === 0) {
                 throw new Error('Aucune question reçue de l\'API');
@@ -401,6 +401,27 @@ const Quiz = () => {
         }
     };
 
+    useEffect(() => {
+        console.log("TEST")
+        // Détecter quand l'utilisateur quitte/revient sur l'onglet
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                console.log("Utilisateur a quitté l'onglet")
+            } else {
+                console.log("Utilisateur est revenu sur l'onglet");
+            }
+        });
+
+        // Détecter la perte de focus de la fenêtre
+        window.addEventListener('blur', function () {
+            console.log('Fenêtre a perdu le focus');
+        });
+
+        window.addEventListener('focus', function () {
+            console.log('Fenêtre a récupéré le focus');
+        });
+    }, [])
+
     // Timer effect
     useEffect(() => {
         if (questions.length > 0 && !quizCompleted && !showResults && timeLeft > 0 && !isQuestionLocked) {
@@ -478,12 +499,12 @@ const Quiz = () => {
     const isCorrectAnswer = (questionIndex, userAnswer) => {
         // Vérifications de sécurité
         if (!questions || !questions[questionIndex] || !userAnswer) {
-            console.log('❌ isCorrectAnswer - Données manquantes:', { questionIndex, userAnswer, hasQuestion: !!questions[questionIndex] });
+            // console.log('❌ isCorrectAnswer - Données manquantes:', { questionIndex, userAnswer, hasQuestion: !!questions[questionIndex] });
             return false;
         }
 
         const question = questions[questionIndex];
-        console.log('🔍 Question analysée:', question);
+        // console.log('🔍 Question analysée:', question);
 
         // Vérifier différents formats possibles pour les réponses correctes
         let correctAnswers = null;
@@ -498,12 +519,12 @@ const Quiz = () => {
             correctAnswers = question.answer;
         }
 
-        console.log('✅ Réponses correctes trouvées:', correctAnswers);
-        console.log('👤 Réponses utilisateur:', userAnswer);
+        // console.log('✅ Réponses correctes trouvées:', correctAnswers);
+        // console.log('👤 Réponses utilisateur:', userAnswer);
 
         // Vérifier que les deux sont des tableaux
         if (!Array.isArray(correctAnswers) || !Array.isArray(userAnswer)) {
-            console.log('❌ Format incorrect - correctAnswers ou userAnswer n\'est pas un tableau');
+            // console.log('❌ Format incorrect - correctAnswers ou userAnswer n\'est pas un tableau');
             return false;
         }
 
@@ -514,46 +535,46 @@ const Quiz = () => {
         const isCorrect = sortedCorrect.length === sortedUser.length &&
             sortedCorrect.every((answer, index) => answer === sortedUser[index]);
 
-        console.log('🎯 Résultat comparaison:', {
-            sortedCorrect,
-            sortedUser,
-            isCorrect,
-            lengthMatch: sortedCorrect.length === sortedUser.length
-        });
+        // console.log('🎯 Résultat comparaison:', {
+        //     sortedCorrect,
+        //     sortedUser,
+        //     isCorrect,
+        //     lengthMatch: sortedCorrect.length === sortedUser.length
+        // });
 
         return isCorrect;
     };
 
     const getScore = () => {
         if (!questions || questions.length === 0 || !userAnswers) {
-            console.log('❌ getScore - Données manquantes:', {
-                questionsLength: questions?.length,
-                userAnswersKeys: Object.keys(userAnswers || {})
-            });
+            // console.log('❌ getScore - Données manquantes:', {
+            //     questionsLength: questions?.length,
+            //     userAnswersKeys: Object.keys(userAnswers || {})
+            // });
             return 0;
         }
 
-        console.log('📊 Calcul du score - Données disponibles:');
-        console.log('- Questions:', questions.length);
-        console.log('- Réponses utilisateur:', userAnswers);
+        // console.log('📊 Calcul du score - Données disponibles:');
+        // console.log('- Questions:', questions.length);
+        // console.log('- Réponses utilisateur:', userAnswers);
 
         let correct = 0;
         Object.keys(userAnswers).forEach(questionIndex => {
             const questionIdx = parseInt(questionIndex);
-            console.log(`\n🔍 Analyse question ${questionIdx}:`);
+            // console.log(`\n🔍 Analyse question ${questionIdx}:`);
 
             if (questionIdx >= 0 && questionIdx < questions.length && userAnswers[questionIndex]) {
                 const isCorrect = isCorrectAnswer(questionIdx, userAnswers[questionIndex]);
-                console.log(`✅ Question ${questionIdx} ${isCorrect ? 'CORRECTE' : 'INCORRECTE'}`);
+                // console.log(`✅ Question ${questionIdx} ${isCorrect ? 'CORRECTE' : 'INCORRECTE'}`);
                 if (isCorrect) {
                     correct++;
                 }
             } else {
-                console.log(`❌ Question ${questionIdx} - Données invalides`);
+                // console.log(`❌ Question ${questionIdx} - Données invalides`);
             }
         });
 
-        console.log(`🎯 Score final: ${correct}/${Object.keys(userAnswers).length}`);
+        // console.log(`🎯 Score final: ${correct}/${Object.keys(userAnswers).length}`);
         return correct;
     };
 
@@ -731,7 +752,7 @@ const Quiz = () => {
                 {/* Header */}
                 <div style={styles.header}>
                     <h1 style={styles.title}>
-                        <img src={logo} style={{width:32, height:32}}/>
+                        <img src={logo} style={{ width: 32, height: 32 }} />
                         QUIZ HACKDAY'S IA SGCI
                     </h1>
                     <div style={styles.progressInfo}>
